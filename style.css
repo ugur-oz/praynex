@@ -15,3 +15,25 @@ header{padding:20px 0;display:flex;align-items:center;justify-content:space-betw
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
 footer a{color:var(--muted)}
 [data-l=en]{display:none}body.en [data-l=tr]{display:none}body.en [data-l=en]{display:revert}
+
+.faq{padding:8px 0 48px}.faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--muted);margin:10px 0 0}
+
+/* şehir sayfaları */
+a.brand{color:inherit;text-decoration:none}
+.kirinti{font-size:14px;color:var(--muted);margin:4px 0 0}.kirinti a{color:var(--muted)}
+.vakit-ust{padding:20px 0 8px}.vakit-ust h1{font-size:clamp(28px,5vw,40px);margin:0 0 10px;line-height:1.2}
+.ozet{color:var(--muted);margin:0 0 18px}
+.tarih{font-weight:600;margin:0 0 10px}
+.vakitler{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.v{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.v span{display:block;color:var(--muted);font-size:14px}.v b{font-size:26px}
+.v.sonraki{background:var(--brown);color:#fff;border-color:var(--brown)}.v.sonraki span{color:var(--gold2)}
+.sayac{font-size:18px;font-weight:600;margin:14px 0 0;min-height:1.6em}
+.app-cta{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:24px 0;text-align:center}
+.app-cta p{margin:0 0 14px}
+.tablo{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:center;white-space:nowrap}th{background:var(--cream)}
+td:first-child{text-align:left}tr.bugun td{background:#F3EBDD;font-weight:700}
+.kaynak{color:var(--muted);font-size:14px}
+.sehirler{display:flex;flex-wrap:wrap;gap:8px}.sehirler a{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;color:var(--brown);text-decoration:none;font-size:15px}
+nav.lang a{margin-left:14px}
