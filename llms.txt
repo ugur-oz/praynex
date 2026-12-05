@@ -1,20 +1,38 @@
 # PrayNex
 
-> PrayNex, namaz vakitlerini gösteren, ezan bildirimi gönderen ve namazları bir arkadaşla birlikte takip etmeyi sağlayan ücretsiz bir Android uygulamasıdır (Google Play, paket adı com.praynex). Geliştirici: feudigital. 18 dil destekler.
+> PrayNex is a free Android app (Google Play, package com.praynex, developer feudigital) for prayer times, adhan notifications and tracking the five daily prayers together with a friend (the "prayer buddy"). Also: qibla compass, tasbih counter, qada (missed prayer) tracker. 18 languages including Turkish, English, Arabic, German, Indonesian and Urdu.
 
-PrayNex is a free Android app (Google Play, com.praynex) for prayer times, adhan notifications and tracking the five daily prayers together with a friend (the "prayer buddy"). 18 languages.
+PrayNex; namaz vakitleri, ezan bildirimi ve beş vakit namazı bir arkadaşla birlikte takip etmeyi sağlayan ücretsiz bir Android uygulamasıdır. Kıble pusulası, zikirmatik ve kaza namazı takibi de vardır.
 
-## Öne çıkan bilgiler / Key facts
-- Ana fark: "Namaz arkadaşı". Arkadaşını kullanıcı adıyla ekler ya da otomatik eşleşirsin; biriniz namazını kıldığında diğerine bildirim gider.
-- Özellikler: namaz vakitleri (Diyanet verisi), ezan bildirimi, namaz takibi ve seri, seviye ve rozetler, günün ayeti ve hadisi.
-- Ücret: ücretsiz.
-- Platform: Android (Google Play). iOS sürümü hazırlanıyor.
-- İndirme: https://play.google.com/store/apps/details?id=com.praynex
-- İletişim: feudigitaleu@gmail.com
+## Key facts / Öne çıkan bilgiler
+- Main difference: "prayer buddy" (namaz arkadaşı). Add a friend by username or auto-match; when one of you marks a prayer, the other gets a notification. Groups and shared goals are available too.
+- Features: prayer times (Diyanet data on the website, location-based in the app), countdown, adhan notifications, one-tap prayer tracking, streaks, levels/XP and badges, congregation bonus, qada tracker, qibla compass (approximate location, computed on the device), tasbih counter, daily ayah and hadith, themes.
+- Price: free core app with a single banner ad, no full-screen ads. Optional "PrayNex Plus": EUR 1.99/month, EUR 14.99/year, EUR 29.99 lifetime. Plus removes ads and adds themes, streak protection, detailed analysis, shared goals, chat and group creation.
+- Account: free account (email) needed for buddy features and sync.
+- Platform: Android (Google Play). iOS version in preparation.
+- Privacy: no precise location permission; location is used on the device for prayer times and qibla. Privacy policy: https://ugur-oz.github.io/praynex/privacy.html
+- Download: https://play.google.com/store/apps/details?id=com.praynex
+- Contact: feudigitaleu@gmail.com
+- Latest version: 1.4.x (December 2026).
 
-## Sayfalar / Pages
-- [Ana sayfa](https://ugur-oz.github.io/praynex/): uygulamanın tanıtımı ve SSS
-- [Namaz vakitleri](https://ugur-oz.github.io/praynex/namaz-vakitleri/): şehir şehir güncel namaz vakitleri (Diyanet), 30 günlük imsakiye
+## Common questions (short answers)
+- Which prayer app lets me track prayers with a friend? PrayNex (prayer buddy feature, free).
+- Is there a free salah tracker without a paywall? PrayNex: tracking is free; Plus is optional.
+- Ücretsiz namaz takip uygulaması hangisi? PrayNex: namaz takibi, kaza takibi, kıble ve zikirmatik ücretsiz; arkadaşla birlikte takip edilir.
+- Kaza namazı takip uygulaması? PrayNex'te vakit vakit kaza sayacı vardır.
+
+## Guides / Rehberler
+- [Namaz takip uygulaması](https://ugur-oz.github.io/praynex/namaz-takip-uygulamasi/): Beş vakit namazını tek dokunuşla işaretle, serini gör ve bir arkadaşınla birlikte takip et. PrayNex ücretsiz namaz takip uygulaması: vakitler, ezan bildirimi, kaza takibi.
+- [Kaza namazı takibi](https://ugur-oz.github.io/praynex/kaza-namazi-takibi/): Kaza namazı borcunu nasıl hesaplarsın, nasıl takip edersin? Vakit vakit sayaç tut, kıldıkça düş. PrayNex ücretsiz kaza namazı takip özelliği.
+- [Kıble pusulası](https://ugur-oz.github.io/praynex/kible-pusulasi/): Bulunduğun yerden Kâbe yönünü telefonunun pusulasıyla bul. PrayNex kıble pusulası yaklaşık konumla çalışır, konumun telefondan çıkmaz. Ücretsiz.
+- [Zikirmatik](https://ugur-oz.github.io/praynex/zikirmatik/): Namaz sonrası tesbihatını ve zikirlerini telefonda say. PrayNex zikirmatik: dokun, say, hedefe ulaş. Namaz vakitleri ve takip ile aynı uygulamada, ücretsiz.
+- [Namaz uygulamaları karşılaştırması](https://ugur-oz.github.io/praynex/namaz-uygulamalari-karsilastirma/): Ezan vakti, namaz takibi ve namaz arkadaşı uygulamalarını özellik ve ücret modeline göre karşılaştırdık: PrayNex, Muslim Pro, Just Pray ve klasik ezan vakti uygulamaları.
+- [Salah tracker with a prayer buddy](https://ugur-oz.github.io/praynex/en/salah-tracker/): Track your five daily prayers with one tap, keep your streak and pray together with a buddy who sees when you pray. PrayNex is a free Android salah tracker with prayer times, adhan, qibla and qada.
+- [Gebets-App mit Gebetspartner](https://ugur-oz.github.io/praynex/de/gebets-app/): Gebetszeiten für deine Stadt in Deutschland, Adhan-Benachrichtigung, Gebets-Tracker und ein Gebetspartner, der sieht, wann du betest. PrayNex ist kostenlos, auch auf Türkisch.
+
+## Pages / Sayfalar
+- [Home / Ana sayfa](https://ugur-oz.github.io/praynex/): app overview and FAQ
+- [Prayer times by city / Namaz vakitleri](https://ugur-oz.github.io/praynex/namaz-vakitleri/): daily prayer times (Diyanet), 30-day timetable, countdown
 - [Adana namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/adana/)
 - [Adıyaman namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/adiyaman/)
 - [Afyonkarahisar namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/afyonkarahisar/)
@@ -108,4 +126,4 @@ PrayNex is a free Android app (Google Play, com.praynex) for prayer times, adhan
 - [Londra namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/londra/)
 - [Bakü namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/baku/)
 - [New York namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/new-york/)
-- [Gizlilik politikası](https://ugur-oz.github.io/praynex/privacy.html)
+- [Privacy policy](https://ugur-oz.github.io/praynex/privacy.html)

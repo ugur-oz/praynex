@@ -37,3 +37,6 @@ td:first-child{text-align:left}tr.bugun td{background:#F3EBDD;font-weight:700}
 .kaynak{color:var(--muted);font-size:14px}
 .sehirler{display:flex;flex-wrap:wrap;gap:8px}.sehirler a{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;color:var(--brown);text-decoration:none;font-size:15px}
 nav.lang a{margin-left:14px}
+.rehber{padding:8px 0 16px}.rehber h2{margin-top:28px}.rehber ol,.rehber ul{padding-left:22px}.rehber li{margin:6px 0}
+.kars{display:block;overflow-x:auto}.kars th,.kars td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.guncel{font-size:13px;color:var(--muted)}footer{flex-wrap:wrap}
