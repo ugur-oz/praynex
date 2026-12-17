@@ -10,7 +10,7 @@
     {"ad": "Berlin", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["Berlin"]},
     {"ad": "Köln", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["Köln", "Koeln", "Cologne"]},
     {"ad": "Hamburg", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["Hamburg"]},
-    {"ad": "Münih", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["München", "Muenchen", "Münih", "Munich"]},
+    {"ad": "Münih", "adDe": "München", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["München", "Muenchen", "Münih", "Munich"]},
     {"ad": "Frankfurt", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["Frankfurt am Main", "Frankfurt"]},
     {"ad": "Stuttgart", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["Stuttgart"]},
     {"ad": "Düsseldorf", "ulke": 13, "ulkeAdi": "Almanya", "tz": "Europe/Berlin", "q": ["Düsseldorf", "Duesseldorf"]},

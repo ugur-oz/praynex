@@ -6,7 +6,8 @@
  *   node tools/build.mjs --mock   → internet olmadan sahte vakitlerle dener (sadece test için)
  *
  * Bağımlılık yok (Node 18+). GitHub Actions her gün çalıştırır (.github/workflows/vakitler.yml).
- * Çıktı: namaz-vakitleri/<sehir>/index.html, namaz-vakitleri/index.html, sitemap.xml, llms.txt
+ * Çıktı: namaz-vakitleri/<sehir>/index.html, namaz-vakitleri/index.html, de/gebetszeiten/<stadt>/index.html
+ * (Almanya şehirleri, Almanca), sitemap.xml, llms.txt
  * ve index.html içindeki <!--SEHIRLER--> bloğu.
  */
 import fs from 'node:fs';
@@ -137,14 +138,14 @@ const LOCALE = { tr: 'tr_TR', en: 'en_US', de: 'de_DE' };
 const NAV = {
   tr: ['Namaz vakitleri', 'Uygulamayı indir'], en: ['Prayer times', 'Get the app'], de: ['Gebetszeiten', 'App laden'],
 };
-const head = ({ title, desc, url, jsonld, lang = 'tr' }) => `<!DOCTYPE html>
+const head = ({ title, desc, url, jsonld, lang = 'tr', alt = [], navUrl = `${SITE}/namaz-vakitleri/`, homeUrl = `${SITE}/` }) => `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${alt.map((a) => `\n<link rel="alternate" hreflang="${a.lang}" href="${a.href}">`).join('')}
 <meta name="theme-color" content="#2C1810">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -159,8 +160,8 @@ const head = ({ title, desc, url, jsonld, lang = 'tr' }) => `<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-<header><a class="brand" href="${SITE}/"><img src="${SITE}/icon.png" alt="PrayNex" width="40" height="40">PrayNex</a>
-<nav class="lang"><a href="${SITE}/namaz-vakitleri/">${NAV[lang][0]}</a><a href="${PLAY}&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dnav">${NAV[lang][1]}</a></nav></header>
+<header><a class="brand" href="${homeUrl}"><img src="${SITE}/icon.png" alt="PrayNex" width="40" height="40">PrayNex</a>
+<nav class="lang"><a href="${navUrl}">${NAV[lang][0]}</a><a href="${PLAY}&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dnav">${NAV[lang][1]}</a></nav></header>
 `;
 
 const foot = `<footer>
@@ -176,25 +177,26 @@ ${rehber.map((r) => `<a href="${SITE}/${r.slug}/">${esc(r.kisa)}</a>`).join('\n'
 </html>
 `;
 
-const SAYAC_JS = `<script>
+const sayacJs = ({ adlar, locale, on, ara }) => `<script>
 (function(){
 var el=document.getElementById('vakit');if(!el)return;
-var tz=el.dataset.tz,D=JSON.parse(document.getElementById('veri').textContent),A=${JSON.stringify(VAKIT_ADLARI)};
+var tz=el.dataset.tz,D=JSON.parse(document.getElementById('veri').textContent),A=${JSON.stringify(adlar)};
 function simdi(){var p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return{d:p.year+'-'+p.month+'-'+p.day,s:(+p.hour)*3600+(+p.minute)*60+(+p.second)}}
 function sn(t){var a=t.split(':');return a[0]*3600+a[1]*60}
 function iki(n){return(n<10?'0':'')+n}
 var gun=null;
 function ciz(){var n=simdi(),i;for(i=0;i<D.length&&D[i].d<n.d;i++);var g=D[i];if(!g||g.d!==n.d){return}
 if(gun!==g.d){gun=g.d;var c=el.querySelectorAll('.v b');for(var k=0;k<6;k++)c[k].textContent=g.t[k];
-var dt=new Date(g.d+'T12:00:00Z');document.getElementById('tarih').textContent=dt.toLocaleDateString('tr-TR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})+(g.h?' · '+g.h:'');
+var dt=new Date(g.d+'T12:00:00Z');document.getElementById('tarih').textContent=dt.toLocaleDateString('${locale}',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})+(g.h?' · '+g.h:'');
 var rows=document.querySelectorAll('tr[data-d]');for(k=0;k<rows.length;k++)rows[k].className=rows[k].dataset.d===g.d?'bugun':'';}
 var sira=-1,hedef;for(var k=0;k<6;k++){if(sn(g.t[k])>n.s){sira=k;hedef=sn(g.t[k]);break}}
 if(sira<0&&D[i+1]){sira=0;hedef=sn(D[i+1].t[0])+86400}
 var v=el.querySelectorAll('.v');for(k=0;k<6;k++)v[k].classList.toggle('sonraki',k===sira&&hedef<86400);
-if(sira>=0){var f=hedef-n.s;document.getElementById('sayac').textContent=A[sira]+' vaktine '+iki(Math.floor(f/3600))+':'+iki(Math.floor(f%3600/60))+':'+iki(f%60)}}
+if(sira>=0){var f=hedef-n.s;document.getElementById('sayac').textContent=${JSON.stringify(on)}+A[sira]+${JSON.stringify(ara)}+iki(Math.floor(f/3600))+':'+iki(Math.floor(f%3600/60))+':'+iki(f%60)}}
 ciz();setInterval(ciz,1000);
 })();
 </script>`;
+const SAYAC_JS = sayacJs({ adlar: VAKIT_ADLARI, locale: 'tr-TR', on: '', ara: ' vaktine ' });
 
 function sehirSayfasi(s, gunler, tum) {
   const url = `${SITE}/namaz-vakitleri/${s.slug}/`;
@@ -235,7 +237,8 @@ function sehirSayfasi(s, gunler, tum) {
   const satir = (g) => `<tr data-d="${g.d}"${g.d === b.d ? ' class="bugun"' : ''}><td>${trTarih(g.d)}</td>${g.t.map((t) => `<td>${t}</td>`).join('')}</tr>`;
   const veri = JSON.stringify(gunler).replace(/</g, '\\u003c');
 
-  return `${head({ title, desc, url, jsonld })}
+  const alt = s.slugDe ? [{ lang: 'tr', href: url }, { lang: 'de', href: `${SITE}/de/gebetszeiten/${s.slugDe}/` }] : [];
+  return `${head({ title, desc, url, jsonld, alt })}
 <nav class="kirinti"><a href="${SITE}/">PrayNex</a> › <a href="${SITE}/namaz-vakitleri/">Namaz Vakitleri</a> › ${esc(s.ad)}</nav>
 <section class="vakit-ust">
 <h1>${esc(s.ad)} Namaz Vakti</h1>
@@ -270,6 +273,129 @@ ${sss.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 <script type="application/json" id="veri">${veri}</script>
 ${SAYAC_JS}
 ${foot}`;
+}
+
+// ── Almanca şehir sayfaları (/de/gebetszeiten/<stadt>/) ──────────────────────
+// Almanya'daki şehirler için Almanca arayan ziyaretçiye Almanca sayfa. Veri aynı (Diyanet).
+const VAKIT_ADLARI_DE = ['Fajr', 'Sonnenaufgang', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+const SAYAC_JS_DE = sayacJs({ adlar: VAKIT_ADLARI_DE, locale: 'de-DE', on: 'Bis ', ara: ': ' });
+const DE_HOME = `${SITE}/de/gebets-app/`;
+const DE_HUB = `${SITE}/de/gebetszeiten/`;
+function deTarih(iso, gun = true) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', {
+    timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', ...(gun ? { weekday: 'long' } : {}),
+  });
+}
+const footDe = `<footer>
+<span>© ${new Date().getFullYear()} PrayNex</span>
+<a href="${DE_HUB}">Alle Städte</a>
+<a href="${DE_HOME}">Gebets-App mit Gebetspartner</a>
+<a href="${SITE}/namaz-vakitleri/">Türkçe: Namaz vakitleri</a>
+<a href="${SITE}/privacy.html">Datenschutz</a>
+<a href="mailto:feudigitaleu@gmail.com">Kontakt</a>
+<span>Zeiten: Diyanet (Präsidium für Religionsangelegenheiten der Türkei)</span>
+</footer>
+</div>
+</body>
+</html>
+`;
+
+function sehirSayfasiDe(s, gunlerHam, tumDe) {
+  const url = `${DE_HUB}${s.slugDe}/`;
+  const gunler = gunlerHam.map((g) => ({ ...g, h: '' })); // Hicri metin Türkçe geliyor: Almanca sayfada gösterme
+  const bugunKey = bugunIso(s.tz);
+  const b = gunler.find((g) => g.d === bugunKey) || gunler[0];
+  const ad = s.adDe;
+  const title = `Gebetszeiten ${ad}: Fajr, Dhuhr, Asr, Maghrib, Isha heute | PrayNex`;
+  const desc = `Gebetszeiten ${ad} heute: Fajr ${b.t[0]}, Dhuhr ${b.t[2]}, Maghrib ${b.t[4]}. Plan für die nächsten 30 Tage und Countdown bis zum nächsten Gebet. Zeiten nach Diyanet.`;
+  const sss = [
+    [`Nach welcher Berechnung sind die Gebetszeiten für ${ad}?`, `Die Zeiten auf dieser Seite stammen vom türkischen Präsidium für Religionsangelegenheiten (Diyanet) und werden täglich automatisch aktualisiert. Sie gelten für die Ortszeit in ${ad}. Andere Moscheen oder Verbände können leicht abweichende Zeiten verwenden.`],
+    [`Wann beginnt heute die Fajr-Zeit in ${ad}?`, `Die Fajr-Zeit beginnt mit Imsak und endet mit dem Sonnenaufgang. Am ${deTarih(b.d)} ist Imsak in ${ad} um ${b.t[0]} Uhr, Sonnenaufgang um ${b.t[1]} Uhr.`],
+    [`Wann ist Iftar und wann endet Sahur in ${ad}?`, `Iftar ist zur Maghrib-Zeit, Sahur endet mit Imsak. Am ${deTarih(b.d)} ist Maghrib in ${ad} um ${b.t[4]} Uhr und Imsak um ${b.t[0]} Uhr. In der Tabelle unten stehen die Zeiten der nächsten 30 Tage.`],
+    ['Wie werde ich zur Gebetszeit erinnert?', `Lade die kostenlose App PrayNex bei Google Play und wähle ${ad} als Stadt. Die App erinnert dich an jede Gebetszeit, und du kannst deine Gebete gemeinsam mit einem Freund verfolgen. PrayNex gibt es auf Deutsch, Türkisch und in 16 weiteren Sprachen.`],
+  ];
+  const jsonld = [
+    {
+      '@context': 'https://schema.org', '@type': 'WebPage', name: `Gebetszeiten ${ad}`, url, inLanguage: 'de',
+      dateModified: new Date().toISOString(), description: desc,
+      about: { '@type': 'Place', name: ad, address: { '@type': 'PostalAddress', addressLocality: ad, addressCountry: 'DE' } },
+      isPartOf: { '@type': 'WebSite', name: 'PrayNex', url: `${SITE}/` },
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'PrayNex', item: DE_HOME },
+        { '@type': 'ListItem', position: 2, name: 'Gebetszeiten', item: DE_HUB },
+        { '@type': 'ListItem', position: 3, name: `Gebetszeiten ${ad}`, item: url },
+      ],
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: sss.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
+  ];
+  const diger = tumDe.filter((x) => x.slugDe !== s.slugDe);
+  const satir = (g) => `<tr data-d="${g.d}"${g.d === b.d ? ' class="bugun"' : ''}><td>${deTarih(g.d)}</td>${g.t.map((t) => `<td>${t}</td>`).join('')}</tr>`;
+  const veri = JSON.stringify(gunler).replace(/</g, '\\u003c');
+  const alt = [{ lang: 'de', href: url }, { lang: 'tr', href: `${SITE}/namaz-vakitleri/${s.slug}/` }];
+
+  return `${head({ title, desc, url, jsonld, lang: 'de', alt, navUrl: DE_HUB, homeUrl: DE_HOME })}
+<nav class="kirinti"><a href="${DE_HOME}">PrayNex</a> › <a href="${DE_HUB}">Gebetszeiten</a> › ${esc(ad)}</nav>
+<section class="vakit-ust">
+<h1>Gebetszeiten ${esc(ad)}</h1>
+<p class="ozet">Gebetszeiten in ${esc(ad)} am ${esc(deTarih(b.d))}: Fajr <strong>${b.t[0]}</strong>, Sonnenaufgang ${b.t[1]}, Dhuhr <strong>${b.t[2]}</strong>, Asr ${b.t[3]}, Maghrib <strong>${b.t[4]}</strong>, Isha ${b.t[5]} (nach Diyanet).</p>
+<div id="vakit" data-tz="${s.tz}">
+<p id="tarih" class="tarih">${esc(deTarih(b.d))}</p>
+<div class="vakitler">${VAKIT_ADLARI_DE.map((a, k) => `<div class="v"><span>${a}</span><b>${b.t[k]}</b></div>`).join('')}</div>
+<p id="sayac" class="sayac"></p>
+</div>
+</section>
+<section class="app-cta">
+<p><strong>Lass dich zur Gebetszeit erinnern.</strong> PrayNex zeigt die Zeiten für ${esc(ad)} automatisch, erinnert dich an jedes Gebet und du verfolgst deine Gebete gemeinsam mit einem Gebetspartner. Kostenlos, auf Deutsch und Türkisch.</p>
+<a class="cta" href="${playLink('stadt-de', s.slugDe)}">Kostenlos bei Google Play</a>
+</section>
+<section>
+<h2>Gebetszeiten ${esc(ad)}: die nächsten 30 Tage</h2>
+<div class="tablo"><table>
+<thead><tr><th>Datum</th>${VAKIT_ADLARI_DE.map((a) => `<th>${a}</th>`).join('')}</tr></thead>
+<tbody>
+${gunler.map(satir).join('\n')}
+</tbody></table></div>
+<p class="kaynak">Quelle: Diyanet. Die Zeiten gelten für die Ortszeit in ${esc(ad)}. Zuletzt aktualisiert: ${esc(deTarih(bugunIso(s.tz), false))}. <a href="${SITE}/namaz-vakitleri/${s.slug}/">Diese Seite auf Türkisch</a>.</p>
+</section>
+<section class="faq">
+<h2>Häufige Fragen</h2>
+${sss.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+</section>
+<section>
+<h2>Weitere Städte</h2>
+<p class="sehirler">${diger.map((x) => `<a href="${DE_HUB}${x.slugDe}/">Gebetszeiten ${esc(x.adDe)}</a>`).join('')}<a href="${DE_HUB}">Alle Städte →</a></p>
+</section>
+<script type="application/json" id="veri">${veri}</script>
+${SAYAC_JS_DE}
+${footDe}`;
+}
+
+function merkezSayfaDe(tumDe) {
+  const title = 'Gebetszeiten Deutschland: Berlin, Köln, Hamburg, München und mehr | PrayNex';
+  const desc = 'Aktuelle Gebetszeiten für Städte in Deutschland: Fajr, Dhuhr, Asr, Maghrib und Isha, Plan für 30 Tage und Countdown bis zum nächsten Gebet. Zeiten nach Diyanet.';
+  const jsonld = [{
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Gebetszeiten Deutschland', url: DE_HUB, inLanguage: 'de', description: desc,
+    hasPart: tumDe.map((x) => ({ '@type': 'WebPage', name: `Gebetszeiten ${x.adDe}`, url: `${DE_HUB}${x.slugDe}/` })),
+  }];
+  const alt = [{ lang: 'de', href: DE_HUB }, { lang: 'tr', href: `${SITE}/namaz-vakitleri/` }];
+  return `${head({ title, desc, url: DE_HUB, jsonld, lang: 'de', alt, navUrl: DE_HUB, homeUrl: DE_HOME })}
+<nav class="kirinti"><a href="${DE_HOME}">PrayNex</a> › Gebetszeiten</nav>
+<section class="vakit-ust">
+<h1>Gebetszeiten in Deutschland</h1>
+<p class="ozet">Wähle deine Stadt: die heutigen Zeiten für Fajr, Sonnenaufgang, Dhuhr, Asr, Maghrib und Isha, ein Countdown bis zum nächsten Gebet und der Plan für die nächsten 30 Tage. Die Zeiten stammen von Diyanet und werden täglich aktualisiert.</p>
+</section>
+<section><h2>Städte</h2><p class="sehirler">${tumDe.map((x) => `<a href="${DE_HUB}${x.slugDe}/">${esc(x.adDe)}</a>`).join('')}</p></section>
+<section class="app-cta">
+<p><strong>Statt jeden Tag nachzuschauen: lass dich erinnern.</strong> PrayNex zeigt die Gebetszeiten deiner Stadt, erinnert dich an jedes Gebet und du verfolgst deine Gebete gemeinsam mit einem Freund. Kostenlos, auf Deutsch, Türkisch und in 16 weiteren Sprachen.</p>
+<a class="cta" href="${playLink('staedte-de', 'liste')}">Kostenlos bei Google Play</a>
+</section>
+${footDe}`;
 }
 
 function merkezSayfa(tum) {
@@ -363,6 +489,8 @@ ${rehber.map((r) => `- [${r.kisa}](${SITE}/${r.slug}/): ${r.desc}`).join('\n')}
 - [Home / Ana sayfa](${SITE}/): app overview and FAQ
 - [Prayer times by city / Namaz vakitleri](${SITE}/namaz-vakitleri/): daily prayer times (Diyanet), 30-day timetable, countdown
 ${tum.map((x) => `- [${x.ad} namaz vakti](${SITE}/namaz-vakitleri/${x.slug}/)`).join('\n')}
+- [Gebetszeiten Deutschland (German)](${DE_HUB}): prayer times for German cities, in German
+${tum.filter((x) => x.slugDe).map((x) => `- [Gebetszeiten ${x.adDe}](${DE_HUB}${x.slugDe}/)`).join('\n')}
 - [Privacy policy](${SITE}/privacy.html)
 `;
 }
@@ -373,6 +501,8 @@ function sitemap(tum, bugun) {
 ${[u(`${SITE}/`, '1.0', 'weekly'), u(`${SITE}/namaz-vakitleri/`, '0.9', 'daily'),
   ...rehber.map((r) => u(`${SITE}/${r.slug}/`, '0.8', 'monthly', GUNCELLEME)),
   ...tum.map((x) => u(`${SITE}/namaz-vakitleri/${x.slug}/`, '0.8', 'daily')),
+  ...(tum.some((x) => x.slugDe) ? [u(DE_HUB, '0.8', 'daily')] : []),
+  ...tum.filter((x) => x.slugDe).map((x) => u(`${DE_HUB}${x.slugDe}/`, '0.8', 'daily')),
   u(`${SITE}/privacy.html`, '0.3', 'yearly'), u(`${SITE}/delete-account.html`, '0.2', 'yearly')].join('\n')}
 </urlset>
 `;
@@ -402,7 +532,9 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'cities.json'), 
 const tum = [
   ...cfg.turkiye.sehirler.map((ad) => ({ ad, ulke: cfg.turkiye.ulke, ulkeAdi: cfg.turkiye.ulkeAdi, tz: cfg.turkiye.tz, yurtdisi: false })),
   ...cfg.yurtdisi.map((x) => ({ ...x, yurtdisi: true })),
-].map((x) => ({ ...x, slug: slug(x.ad) }));
+].map((x) => ({ ...x, slug: slug(x.ad) }))
+  // Almanya şehirleri Almanca sayfa da alır (adDe yoksa ad kullanılır).
+  .map((x) => (x.ulkeAdi === 'Almanya' ? { ...x, adDe: x.adDe || x.ad, slugDe: slug(x.adDe || x.ad) } : x));
 
 const cache = fs.existsSync(ILCE_CACHE) ? JSON.parse(fs.readFileSync(ILCE_CACHE, 'utf8')) : {};
 const hazir = [];
@@ -428,6 +560,17 @@ for (const s of hazir) {
   fs.writeFileSync(path.join(dir, 'index.html'), sehirSayfasi(s, s.gunler, listede));
 }
 fs.writeFileSync(path.join(ROOT, 'namaz-vakitleri', 'index.html'), merkezSayfa(listede));
+// Almanca sayfalar
+const listedeDe = listede.filter((s) => s.slugDe);
+for (const s of hazir.filter((x) => x.slugDe)) {
+  const dir = path.join(ROOT, 'de', 'gebetszeiten', s.slugDe);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), sehirSayfasiDe(s, s.gunler, listedeDe));
+}
+if (listedeDe.length) {
+  fs.mkdirSync(path.join(ROOT, 'de', 'gebetszeiten'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'de', 'gebetszeiten', 'index.html'), merkezSayfaDe(listedeDe));
+}
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap(listede, bugunIso('Europe/Istanbul')));
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt(listede));
 anaSayfaBlogu(listede);
