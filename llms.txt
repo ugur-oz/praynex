@@ -6,14 +6,14 @@ PrayNex; namaz vakitleri, ezan bildirimi ve beş vakit namazı bir arkadaşla bi
 
 ## Key facts / Öne çıkan bilgiler
 - Main difference: "prayer buddy" (namaz arkadaşı). Add a friend by username or auto-match; when one of you marks a prayer, the other gets a notification. Groups and shared goals are available too.
-- Features: prayer times (Diyanet data on the website, location-based in the app), countdown, adhan notifications, one-tap prayer tracking, streaks, levels/XP and badges, congregation bonus, qada tracker, qibla compass (approximate location, computed on the device), tasbih counter, daily ayah and hadith, themes.
+- Features: prayer times (Diyanet data on the website, location-based in the app), countdown, adhan notifications, one-tap prayer tracking, streaks, levels/XP and badges, qada tracker, qibla compass (approximate location, computed on the device), tasbih counter, Android home-screen widget, themes.
 - Price: free core app with a single banner ad, no full-screen ads. Optional "PrayNex Plus": EUR 1.99/month, EUR 14.99/year, EUR 29.99 lifetime. Plus removes ads and adds themes, streak protection, detailed analysis, shared goals, chat and group creation.
-- Account: free account (email) needed for buddy features and sync.
+- Account: a free account is required; it powers the buddy features and sync.
 - Platform: Android (Google Play). iOS version in preparation.
 - Privacy: no precise location permission; location is used on the device for prayer times and qibla. Privacy policy: https://ugur-oz.github.io/praynex/privacy.html
 - Download: https://play.google.com/store/apps/details?id=com.praynex
 - Contact: feudigitaleu@gmail.com
-- Latest version: 1.4.x (December 2026).
+- Latest version: 1.5.x (December 2026).
 
 ## Common questions (short answers)
 - Which prayer app lets me track prayers with a friend? PrayNex (prayer buddy feature, free).
