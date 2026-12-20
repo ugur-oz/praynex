@@ -8,7 +8,8 @@ PrayNex; namaz vakitleri, ezan bildirimi ve beş vakit namazı bir arkadaşla bi
 - Main difference: "prayer buddy" (namaz arkadaşı). Add a friend by username or auto-match; when one of you marks a prayer, the other gets a notification. Groups and shared goals are available too.
 - Features: prayer times (Diyanet data on the website, location-based in the app), countdown, adhan notifications, one-tap prayer tracking, streaks, levels/XP and badges, qada tracker, qibla compass (approximate location, computed on the device), tasbih counter, Android home-screen widget, themes.
 - Price: free core app with a single banner ad, no full-screen ads. Optional "PrayNex Plus": EUR 1.99/month, EUR 14.99/year, EUR 29.99 lifetime. Plus removes ads and adds themes, streak protection, detailed analysis, shared goals, chat and group creation.
-- Account: a free account is required; it powers the buddy features and sync.
+- Account: prayer times work without an account (since 1.6.1, December 2026); a free account is needed for the buddy features and sync.
+- Ramadan: the app shows the days left before Ramadan, an iftar and end-of-sahur countdown during Ramadan, and a monthly timetable with the Ramadan imsakiye.
 - Platform: Android (Google Play). iOS version in preparation.
 - Privacy: no precise location permission; location is used on the device for prayer times and qibla. Privacy policy: https://ugur-oz.github.io/praynex/privacy.html
 - Download: https://play.google.com/store/apps/details?id=com.praynex
@@ -33,6 +34,7 @@ PrayNex; namaz vakitleri, ezan bildirimi ve beş vakit namazı bir arkadaşla bi
 ## Pages / Sayfalar
 - [Home / Ana sayfa](https://ugur-oz.github.io/praynex/): app overview and FAQ
 - [Prayer times by city / Namaz vakitleri](https://ugur-oz.github.io/praynex/namaz-vakitleri/): daily prayer times (Diyanet), 30-day timetable, countdown
+- [Ramazan imsakiyesi 2027](https://ugur-oz.github.io/praynex/ramazan-imsakiyesi/): sahur and iftar times for all 29 days of Ramadan 2027 (8 February to 8 March) by city, filled in as Diyanet publishes them
 - [Adana namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/adana/)
 - [Adıyaman namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/adiyaman/)
 - [Afyonkarahisar namaz vakti](https://ugur-oz.github.io/praynex/namaz-vakitleri/afyonkarahisar/)
