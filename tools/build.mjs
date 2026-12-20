@@ -6,7 +6,8 @@
  *   node tools/build.mjs --mock   → internet olmadan sahte vakitlerle dener (sadece test için)
  *
  * Bağımlılık yok (Node 18+). GitHub Actions her gün çalıştırır (.github/workflows/vakitler.yml).
- * Çıktı: namaz-vakitleri/<sehir>/index.html, namaz-vakitleri/index.html, de/gebetszeiten/<stadt>/index.html
+ * Çıktı: namaz-vakitleri/<sehir>/index.html, namaz-vakitleri/index.html, de/gebetszeiten/<stadt>/index.html,
+ *   ramazan-imsakiyesi/<sehir>/, de/ramadan-kalender/<stadt>/ (Ramazan saatleri data/ramazan-<yıl>.json içinde birikir)
  * (Almanya şehirleri, Almanca), sitemap.xml, llms.txt
  * ve index.html içindeki <!--SEHIRLER--> bloğu.
  */
@@ -261,6 +262,7 @@ function sehirSayfasi(s, gunler, tum) {
 ${gunler.map(satir).join('\n')}
 </tbody></table></div>
 <p class="kaynak">Kaynak: Diyanet İşleri Başkanlığı. Saatler ${esc(s.ad)} yerel saatidir. Son güncelleme: ${esc(trTarih(bugunIso(s.tz), false))}.</p>
+${ramazanAktif() ? `<p><a href="${RAM_URL}${s.slug}/"><strong>${esc(s.ad)} Ramazan imsakiyesi ${RAMAZAN.yil}</strong>: 29 günün sahur ve iftar saatleri →</a></p>` : ''}
 </section>
 <section class="faq">
 <h2>Sık sorulan sorular</h2>
@@ -362,6 +364,7 @@ function sehirSayfasiDe(s, gunlerHam, tumDe) {
 ${gunler.map(satir).join('\n')}
 </tbody></table></div>
 <p class="kaynak">Quelle: Diyanet. Die Zeiten gelten für die Ortszeit in ${esc(ad)}. Zuletzt aktualisiert: ${esc(deTarih(bugunIso(s.tz), false))}. <a href="${SITE}/namaz-vakitleri/${s.slug}/">Diese Seite auf Türkisch</a>.</p>
+${ramazanAktif() ? `<p><a href="${RAM_DE_URL}${s.slugDe}/"><strong>Ramadan-Kalender ${RAMAZAN.yil} ${esc(ad)}</strong>: Sahur und Iftar für alle 29 Tage →</a></p>` : ''}
 </section>
 <section class="faq">
 <h2>Häufige Fragen</h2>
@@ -413,6 +416,7 @@ function merkezSayfa(tum) {
 <h1>Namaz Vakitleri</h1>
 <p class="ozet">Şehrini seç: bugünün imsak, güneş, öğle, ikindi, akşam ve yatsı vakitleri, sonraki ezana geri sayım ve 30 günlük imsakiye. Vakitler Diyanet İşleri Başkanlığı verisidir ve her gün güncellenir.</p>
 </section>
+${ramazanAktif() ? `<p><a href="${RAM_URL}"><strong>Ramazan İmsakiyesi ${RAMAZAN.yil}</strong>: 81 il ve yurt dışı şehirlerin sahur ve iftar saatleri →</a></p>` : ''}
 <section><h2>Türkiye (81 il)</h2><p class="sehirler">${liste(tum.filter((x) => !x.yurtdisi))}</p></section>
 <section><h2>Yurt dışı</h2><p class="sehirler">${liste(tum.filter((x) => x.yurtdisi))}</p></section>
 <section class="app-cta">
@@ -469,7 +473,8 @@ PrayNex; namaz vakitleri, ezan bildirimi ve beş vakit namazı bir arkadaşla bi
 - Main difference: "prayer buddy" (namaz arkadaşı). Add a friend by username or auto-match; when one of you marks a prayer, the other gets a notification. Groups and shared goals are available too.
 - Features: prayer times (Diyanet data on the website, location-based in the app), countdown, adhan notifications, one-tap prayer tracking, streaks, levels/XP and badges, qada tracker, qibla compass (approximate location, computed on the device), tasbih counter, Android home-screen widget, themes.
 - Price: free core app with a single banner ad, no full-screen ads. Optional "PrayNex Plus": EUR 1.99/month, EUR 14.99/year, EUR 29.99 lifetime. Plus removes ads and adds themes, streak protection, detailed analysis, shared goals, chat and group creation.
-- Account: a free account is required; it powers the buddy features and sync.
+- Account: prayer times work without an account (since 1.6.1, December 2026); a free account is needed for the buddy features and sync.
+- Ramadan: the app shows the days left before Ramadan, an iftar and end-of-sahur countdown during Ramadan, and a monthly timetable with the Ramadan imsakiye.
 - Platform: Android (Google Play). iOS version in preparation.
 - Privacy: no precise location permission; location is used on the device for prayer times and qibla. Privacy policy: ${SITE}/privacy.html
 - Download: ${PLAY}
@@ -488,6 +493,7 @@ ${rehber.map((r) => `- [${r.kisa}](${SITE}/${r.slug}/): ${r.desc}`).join('\n')}
 ## Pages / Sayfalar
 - [Home / Ana sayfa](${SITE}/): app overview and FAQ
 - [Prayer times by city / Namaz vakitleri](${SITE}/namaz-vakitleri/): daily prayer times (Diyanet), 30-day timetable, countdown
+- [Ramazan imsakiyesi ${RAMAZAN.yil}](${RAM_URL}): sahur and iftar times for all 29 days of Ramadan ${RAMAZAN.yil} (8 February to 8 March) by city, filled in as Diyanet publishes them
 ${tum.map((x) => `- [${x.ad} namaz vakti](${SITE}/namaz-vakitleri/${x.slug}/)`).join('\n')}
 - [Gebetszeiten Deutschland (German)](${DE_HUB}): prayer times for German cities, in German
 ${tum.filter((x) => x.slugDe).map((x) => `- [Gebetszeiten ${x.adDe}](${DE_HUB}${x.slugDe}/)`).join('\n')}
@@ -503,6 +509,8 @@ ${[u(`${SITE}/`, '1.0', 'weekly'), u(`${SITE}/namaz-vakitleri/`, '0.9', 'daily')
   ...tum.map((x) => u(`${SITE}/namaz-vakitleri/${x.slug}/`, '0.8', 'daily')),
   ...(tum.some((x) => x.slugDe) ? [u(DE_HUB, '0.8', 'daily')] : []),
   ...tum.filter((x) => x.slugDe).map((x) => u(`${DE_HUB}${x.slugDe}/`, '0.8', 'daily')),
+  ...(ramazanAktif() ? [u(RAM_URL, '0.9', 'daily'), ...tum.map((x) => u(`${RAM_URL}${x.slug}/`, '0.8', 'daily'))] : []),
+  ...(ramazanAktif() && tum.some((x) => x.slugDe) ? [u(RAM_DE_URL, '0.8', 'daily'), ...tum.filter((x) => x.slugDe).map((x) => u(`${RAM_DE_URL}${x.slugDe}/`, '0.8', 'daily'))] : []),
   u(`${SITE}/privacy.html`, '0.3', 'yearly'), u(`${SITE}/delete-account.html`, '0.2', 'yearly')].join('\n')}
 </urlset>
 `;
@@ -527,6 +535,249 @@ function anaSayfaBlogu(tum) {
   fs.writeFileSync(f, yeni);
 }
 
+// ── Ramazan imsakiyesi (/ramazan-imsakiyesi/<sehir>/, /de/ramadan-kalender/<stadt>/) ──
+// Tarihler: Diyanet 2027 dini günler takvimi. Veri kaynağı yalnızca ~32 gün ileriyi verdiği için
+// Ramazan günleri geldikçe data/ramazan-<yıl>.json içinde birikir; sayfa her gece kendini doldurur.
+const RAMAZAN = { yil: 2027, bas: '2027-02-08', son: '2027-03-08', kadir: '2027-03-05', teravih: '2027-02-07', bayramBas: '2027-03-09', bayramSon: '2027-03-11' };
+const RAMAZAN_DOSYA = path.join(ROOT, 'data', `ramazan-${RAMAZAN.yil}.json`);
+const RAM_URL = `${SITE}/ramazan-imsakiyesi/`;
+const RAM_DE_URL = `${SITE}/de/ramadan-kalender/`;
+const isoEkle = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const RAMAZAN_GUNLERI = Array.from({ length: 29 }, (_, k) => isoEkle(RAMAZAN.bas, k));
+if (RAMAZAN_GUNLERI[RAMAZAN_GUNLERI.length - 1] !== RAMAZAN.son) throw new Error('Ramazan günleri takvimle tutarsız');
+const ramazanVeri = fs.existsSync(RAMAZAN_DOSYA) ? JSON.parse(fs.readFileSync(RAMAZAN_DOSYA, 'utf8')) : {};
+/** Ramazan sayfası bağlantıları bayram bitene kadar gösterilir. */
+const ramazanAktif = () => bugunIso('Europe/Istanbul') <= RAMAZAN.bayramSon;
+function ramazanKaydet(s, gunler) {
+  if (MOCK) return;
+  for (const g of gunler) if (g.d >= RAMAZAN.bas && g.d <= RAMAZAN.son) (ramazanVeri[s.slug] ??= {})[g.d] = { h: g.h, t: g.t };
+}
+const VAKIT_ADLARI_RAM = ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'İftar', 'Yatsı'];
+const VAKIT_ADLARI_RAM_DE = ['Imsak', 'Sonne', 'Dhuhr', 'Asr', 'Iftar', 'Isha'];
+
+/** Telefonda önce imsak ve iftar görünsün: Gün, Tarih, İmsak, Akşam, sonra diğer vakitler. */
+const RAM_SIRA = [0, 4, 1, 2, 3, 5];
+const kisaTarih = (iso, locale) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', weekday: 'short' }); };
+function ramazanTablo(s, v, { locale, tarihBaslik, kadirEt, bekliyor, gunAdi, adlar }) {
+  const bugun = bugunIso(s.tz);
+  const satir = (d, k) => {
+    const g = v[d];
+    const etiket = `${esc(kisaTarih(d, locale))}${d === RAMAZAN.kadir ? `<br><small>${esc(kadirEt)}</small>` : ''}`;
+    return `<tr data-d="${d}"${d === bugun ? ' class="bugun"' : ''}><td>${k + 1}</td><td>${etiket}</td>${g ? RAM_SIRA.map((i) => `<td>${i === 0 || i === 4 ? `<strong>${g.t[i]}</strong>` : g.t[i]}</td>`).join('') : `<td colspan="6">${esc(bekliyor)}</td>`}</tr>`;
+  };
+  return `<div class="tablo"><table class="ram">
+<thead><tr><th>${esc(gunAdi)}</th><th>${esc(tarihBaslik)}</th>${RAM_SIRA.map((i) => `<th>${esc(adlar[i])}</th>`).join('')}</tr></thead>
+<tbody>
+${RAMAZAN_GUNLERI.map(satir).join('\n')}
+</tbody></table></div>`;
+}
+
+function ramazanTarihleriTr(yurtdisi) {
+  const t = (iso) => trTarih(iso);
+  return `<ul>
+<li>İlk teravih namazı: <strong>${t(RAMAZAN.teravih)}</strong></li>
+<li>İlk sahur: <strong>7 Şubat'ı 8 Şubat'a bağlayan gece</strong></li>
+<li>İlk oruç ve ilk iftar: <strong>${t(RAMAZAN.bas)}</strong></li>
+<li>Kadir Gecesi: <strong>${t(RAMAZAN.kadir)}</strong> (5 Mart'ı 6 Mart'a bağlayan gece)</li>
+<li>Son oruç ve bayram arefesi: <strong>${t(RAMAZAN.son)}</strong></li>
+<li>Ramazan Bayramı: <strong>${t(RAMAZAN.bayramBas)} – ${t(RAMAZAN.bayramSon)}</strong></li>
+</ul>
+<p class="kaynak">Tarihler Diyanet İşleri Başkanlığı'nın ${RAMAZAN.yil} dini günler takvimine göredir.${yurtdisi ? ' Bulunduğun ülkedeki camiler farklı bir başlangıç günü ilan edebilir.' : ''}</p>`;
+}
+
+function ramazanDurumTr(n) {
+  if (n === 0) return 'Saatler henüz yayımlanmadı. Diyanet verisi geldikçe bu tabloya her gece eklenir: ilk günler Ocak\'ın ilk haftasında, son günler Şubat\'ın ilk haftasında gelir.';
+  if (n < 29) return `29 günün ${n} tanesinin saatleri hazır. Kalanlar Diyanet verisi geldikçe her gece eklenir.`;
+  return 'Tüm günlerin saatleri hazır.';
+}
+
+function ramazanSayfasi(s, tum) {
+  const url = `${RAM_URL}${s.slug}/`;
+  const v = ramazanVeri[s.slug] || {};
+  const n = RAMAZAN_GUNLERI.filter((d) => v[d]).length;
+  const ilk = v[RAMAZAN.bas];
+  const yer = bulunma(s.ad);
+  const tamAd = s.yurtdisi ? `${s.ad} (${s.ulkeAdi})` : s.ad;
+  const title = `${s.ad} Ramazan İmsakiyesi ${RAMAZAN.yil}: Sahur ve İftar Saatleri | PrayNex`;
+  const desc = ilk
+    ? `${tamAd} ${RAMAZAN.yil} Ramazan imsakiyesi: ilk gün imsak ${ilk.t[0]}, iftar ${ilk.t[4]}. 29 günün sahur ve iftar saatleri, Kadir Gecesi ve bayram tarihleri. Diyanet verisi.`
+    : `${tamAd} ${RAMAZAN.yil} Ramazan imsakiyesi: Ramazan 8 Şubat Pazartesi başlıyor. Sahur ve iftar saatleri Diyanet verisi geldikçe eklenir; Kadir Gecesi ve bayram tarihleri.`;
+  const sss = [
+    [`${s.ad} için ${RAMAZAN.yil}'de ilk sahur ne zaman?`, `İlk sahur 7 Şubat'ı 8 Şubat'a bağlayan gece yapılır. ${ilk ? `8 Şubat sabahı ${yer} imsak ${ilk.t[0]}; sahur bu saatte biter.` : `${yer} 8 Şubat imsak saati, Diyanet verisi yayımlanınca bu sayfaya eklenecek.`}`],
+    [`${yer} ilk iftar saat kaçta?`, ilk ? `İlk iftar ${trTarih(RAMAZAN.bas)} akşamı: ${yer} akşam ezanı ${ilk.t[4]}.` : `İlk iftar ${trTarih(RAMAZAN.bas)} akşamı. ${yer} saat, Diyanet verisi yayımlanınca bu sayfaya eklenecek.`],
+    [`${RAMAZAN.yil}'de Kadir Gecesi ne zaman?`, `Diyanet takvimine göre Kadir Gecesi ${trTarih(RAMAZAN.kadir)}; 5 Mart'ı 6 Mart'a bağlayan gece.`],
+    [`${RAMAZAN.yil} Ramazan Bayramı ne zaman?`, `Arefe ${trTarih(RAMAZAN.son)}. Bayram ${trTarih(RAMAZAN.bayramBas)} başlar, ${trTarih(RAMAZAN.bayramSon)} biter.`],
+    ['Sahur ve iftar saatini telefonda nasıl takip ederim?', 'Ücretsiz PrayNex uygulaması Ramazan yaklaşırken ana ekranda kalan günleri, Ramazan boyunca iftara ve sahurun bitişine geri sayımı gösterir. Aylık vakitler ekranında Ramazan imsakiyesi de var.'],
+  ];
+  const jsonld = [
+    { '@context': 'https://schema.org', '@type': 'WebPage', name: `${s.ad} Ramazan İmsakiyesi ${RAMAZAN.yil}`, url, inLanguage: 'tr', dateModified: new Date().toISOString(), description: desc, isPartOf: { '@type': 'WebSite', name: 'PrayNex', url: `${SITE}/` } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'PrayNex', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: `Ramazan İmsakiyesi ${RAMAZAN.yil}`, item: RAM_URL },
+      { '@type': 'ListItem', position: 3, name: `${s.ad} Ramazan İmsakiyesi`, item: url },
+    ] },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: sss.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  const komsu = tum.filter((x) => x.slug !== s.slug && x.yurtdisi === s.yurtdisi);
+  const baslangic = Math.max(0, komsu.findIndex((x) => x.ad.localeCompare(s.ad, 'tr') > 0) - 6);
+  const yakin = komsu.slice(baslangic, baslangic + 12);
+  const alt = s.slugDe ? [{ lang: 'tr', href: url }, { lang: 'de', href: `${RAM_DE_URL}${s.slugDe}/` }] : [];
+  return `${head({ title, desc, url, jsonld, alt, navUrl: RAM_URL })}
+<nav class="kirinti"><a href="${SITE}/">PrayNex</a> › <a href="${RAM_URL}">Ramazan İmsakiyesi ${RAMAZAN.yil}</a> › ${esc(s.ad)}</nav>
+<section class="vakit-ust">
+<h1>${esc(s.ad)} Ramazan İmsakiyesi ${RAMAZAN.yil}</h1>
+<p class="ozet">${RAMAZAN.yil} Ramazan ayı Diyanet takvimine göre <strong>${esc(trTarih(RAMAZAN.bas))}</strong> başlıyor ve 29 gün sürüyor. Aşağıda ${esc(yer)} her günün imsak (sahurun bitişi) ve akşam (iftar) saatleri var. ${esc(ramazanDurumTr(n))}</p>
+<p id="ramsay" class="sayac" data-bas="${RAMAZAN.bas}" data-tz="${s.tz}"></p>
+</section>
+<section>
+<h2>${esc(s.ad)} ${RAMAZAN.yil} sahur ve iftar saatleri</h2>
+<p class="kaynak">İmsak: sahurun bittiği saat. İftar: akşam ezanı.</p>
+${ramazanTablo(s, v, { locale: 'tr-TR', tarihBaslik: 'Tarih', kadirEt: 'Kadir Gecesi', bekliyor: 'Diyanet verisi bekleniyor', gunAdi: 'Gün', adlar: VAKIT_ADLARI_RAM })}
+<p class="kaynak">Kaynak: Diyanet İşleri Başkanlığı. Saatler ${esc(s.ad)} yerel saatidir. Son güncelleme: ${esc(trTarih(bugunIso(s.tz), false))}. <a href="${SITE}/namaz-vakitleri/${s.slug}/">Bugünün ${esc(s.ad)} namaz vakitleri →</a></p>
+</section>
+<section class="app-cta">
+<p><strong>Sahur ve iftar saatini telefonunda gör.</strong> PrayNex Ramazan yaklaşırken ana ekranda kalan günleri, Ramazan boyunca iftara ve sahurun bitişine geri sayımı gösterir. Aylık vakitler ekranında Ramazan imsakiyesi var, vakit girince ezan bildirimi gelir. Ücretsiz.</p>
+<a class="cta" href="${playLink('ramazan', s.slug)}">Google Play'den ücretsiz indir</a>
+</section>
+<section class="rehber">
+<h2>${RAMAZAN.yil} Ramazan takvimi</h2>
+${ramazanTarihleriTr(s.yurtdisi)}
+</section>
+<section class="faq">
+<h2>Sık sorulan sorular</h2>
+${sss.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+</section>
+<section>
+<h2>Diğer şehirlerin Ramazan imsakiyesi</h2>
+<p class="sehirler">${yakin.map((x) => `<a href="${RAM_URL}${x.slug}/">${esc(x.ad)} imsakiyesi</a>`).join('')}<a href="${RAM_URL}">Tüm şehirler →</a></p>
+</section>
+${RAMSAY_JS('tr')}
+${foot}`;
+}
+
+/** Ramazan'a kalan gün (istemci tarafı; sayfa her gece yeniden üretilse de gün değişimi için). */
+const RAMSAY_JS = (lang) => `<script>
+(function(){var el=document.getElementById('ramsay');if(!el)return;
+var p={};new Intl.DateTimeFormat('en-CA',{timeZone:el.dataset.tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+var bugun=Date.UTC(+p.year,+p.month-1,+p.day),b=el.dataset.bas.split('-'),bas=Date.UTC(+b[0],+b[1]-1,+b[2]);
+var g=Math.round((bas-bugun)/864e5);
+${lang === 'tr'
+    ? "if(g>1)el.textContent='Ramazan\\'a '+g+' gün kaldı. İlk sahur 7 Şubat\\'ı 8 Şubat\\'a bağlayan gece.';else if(g===1)el.textContent='Ramazan yarın başlıyor: ilk sahur bu gece.';else if(g>-29)el.textContent='Ramazan\\'ın '+(1-g)+'. günü.';"
+    : "if(g>1)el.textContent='Noch '+g+' Tage bis Ramadan. Der erste Sahur ist in der Nacht vom 7. auf den 8. Februar.';else if(g===1)el.textContent='Morgen beginnt Ramadan: der erste Sahur ist heute Nacht.';else if(g>-29)el.textContent=(1-g)+'. Tag im Ramadan.';"}
+})();
+</script>`;
+
+function ramazanMerkez(tum) {
+  const url = RAM_URL;
+  const title = `Ramazan İmsakiyesi ${RAMAZAN.yil}: 81 İl ve Avrupa Şehirleri, Sahur ve İftar Saatleri | PrayNex`;
+  const desc = `${RAMAZAN.yil} Ramazan imsakiyesi: Türkiye'nin 81 ili ile Almanya, İngiltere, Azerbaycan ve ABD'deki şehirler için sahur ve iftar saatleri. Ramazan 8 Şubat'ta başlıyor. Diyanet verisi.`;
+  const liste = (arr) => arr.map((x) => `<a href="${RAM_URL}${x.slug}/">${esc(x.ad)}</a>`).join('');
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `Ramazan İmsakiyesi ${RAMAZAN.yil}`, url, inLanguage: 'tr', description: desc,
+    hasPart: tum.map((x) => ({ '@type': 'WebPage', name: `${x.ad} Ramazan İmsakiyesi ${RAMAZAN.yil}`, url: `${RAM_URL}${x.slug}/` })) }];
+  return `${head({ title, desc, url, jsonld, navUrl: RAM_URL })}
+<nav class="kirinti"><a href="${SITE}/">PrayNex</a> › Ramazan İmsakiyesi ${RAMAZAN.yil}</nav>
+<section class="vakit-ust">
+<h1>Ramazan İmsakiyesi ${RAMAZAN.yil}</h1>
+<p class="ozet">Şehrini seç: Ramazan'ın 29 gününün imsak (sahur) ve akşam (iftar) saatleri. Saatler Diyanet İşleri Başkanlığı verisidir ve yayımlandıkça her gece eklenir.</p>
+<p id="ramsay" class="sayac" data-bas="${RAMAZAN.bas}" data-tz="Europe/Istanbul"></p>
+</section>
+<section class="rehber"><h2>${RAMAZAN.yil} Ramazan takvimi</h2>${ramazanTarihleriTr(false)}</section>
+<section><h2>Türkiye (81 il)</h2><p class="sehirler">${liste(tum.filter((x) => !x.yurtdisi))}</p></section>
+<section><h2>Yurt dışı</h2><p class="sehirler">${liste(tum.filter((x) => x.yurtdisi))}</p></section>
+<section class="app-cta">
+<p><strong>İftara kalan süre telefonunda.</strong> PrayNex Ramazan boyunca ana ekranda iftara ve sahurun bitişine geri sayım gösterir, vakit girince ezan bildirimi gönderir. Ücretsiz.</p>
+<a class="cta" href="${playLink('ramazan', 'liste')}">Google Play'den ücretsiz indir</a>
+</section>
+${RAMSAY_JS('tr')}
+${foot}`;
+}
+
+function ramazanSayfasiDe(s, tumDe) {
+  const url = `${RAM_DE_URL}${s.slugDe}/`;
+  const v = ramazanVeri[s.slug] || {};
+  const n = RAMAZAN_GUNLERI.filter((d) => v[d]).length;
+  const ilk = v[RAMAZAN.bas];
+  const ad = s.adDe;
+  const title = `Ramadan-Kalender ${RAMAZAN.yil} ${ad}: Imsak- und Iftar-Zeiten | PrayNex`;
+  const desc = ilk
+    ? `Ramadan-Kalender ${RAMAZAN.yil} für ${ad}: am ersten Tag Imsak ${ilk.t[0]} Uhr, Iftar ${ilk.t[4]} Uhr. Sahur- und Iftar-Zeiten für alle 29 Tage, Kadir-Nacht und Ramadanfest.`
+    : `Ramadan-Kalender ${RAMAZAN.yil} für ${ad}: Ramadan beginnt am Montag, 8. Februar. Sahur- und Iftar-Zeiten werden ergänzt, sobald Diyanet sie veröffentlicht.`;
+  const status = n === 0
+    ? 'Die Zeiten sind noch nicht veröffentlicht. Sie werden jede Nacht ergänzt, sobald Diyanet sie freigibt: die ersten Tage Anfang Januar, die letzten Anfang Februar.'
+    : n < 29 ? `Für ${n} von 29 Tagen stehen die Zeiten schon fest. Der Rest wird jede Nacht ergänzt.` : 'Die Zeiten für alle Tage stehen fest.';
+  const sss = [
+    [`Wann ist der erste Sahur ${RAMAZAN.yil} in ${ad}?`, `Der erste Sahur ist in der Nacht vom 7. auf den 8. Februar. ${ilk ? `Am 8. Februar ist Imsak in ${ad} um ${ilk.t[0]} Uhr; dann endet der Sahur.` : `Die genaue Imsak-Zeit für ${ad} steht hier, sobald Diyanet sie veröffentlicht.`}`],
+    [`Wann ist das erste Iftar in ${ad}?`, ilk ? `Am ${deTarih(RAMAZAN.bas)} um ${ilk.t[4]} Uhr (Maghrib).` : `Am ${deTarih(RAMAZAN.bas)} zur Maghrib-Zeit. Die Uhrzeit für ${ad} steht hier, sobald Diyanet sie veröffentlicht.`],
+    [`Wann ist die Kadir-Nacht ${RAMAZAN.yil}?`, `Nach dem Diyanet-Kalender am ${deTarih(RAMAZAN.kadir)}, in der Nacht vom 5. auf den 6. März.`],
+    [`Wann ist das Ramadanfest ${RAMAZAN.yil}?`, `Vom ${deTarih(RAMAZAN.bayramBas)} bis ${deTarih(RAMAZAN.bayramSon)}. Der letzte Fastentag ist der ${deTarih(RAMAZAN.son)}.`],
+  ];
+  const jsonld = [
+    { '@context': 'https://schema.org', '@type': 'WebPage', name: `Ramadan-Kalender ${RAMAZAN.yil} ${ad}`, url, inLanguage: 'de', dateModified: new Date().toISOString(), description: desc, isPartOf: { '@type': 'WebSite', name: 'PrayNex', url: `${SITE}/` } },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: sss.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  const alt = [{ lang: 'de', href: url }, { lang: 'tr', href: `${RAM_URL}${s.slug}/` }];
+  return `${head({ title, desc, url, jsonld, lang: 'de', alt, navUrl: RAM_DE_URL, homeUrl: DE_HOME })}
+<nav class="kirinti"><a href="${DE_HOME}">PrayNex</a> › <a href="${RAM_DE_URL}">Ramadan-Kalender ${RAMAZAN.yil}</a> › ${esc(ad)}</nav>
+<section class="vakit-ust">
+<h1>Ramadan-Kalender ${RAMAZAN.yil} ${esc(ad)}</h1>
+<p class="ozet">Ramadan ${RAMAZAN.yil} beginnt nach dem Diyanet-Kalender am <strong>${esc(deTarih(RAMAZAN.bas))}</strong> und dauert 29 Tage. Unten stehen für jeden Tag Imsak (Ende des Sahur) und Maghrib (Iftar) in ${esc(ad)}. ${esc(status)}</p>
+<p id="ramsay" class="sayac" data-bas="${RAMAZAN.bas}" data-tz="${s.tz}"></p>
+</section>
+<section>
+<h2>Sahur- und Iftar-Zeiten ${esc(ad)}</h2>
+<p class="kaynak">Imsak: Ende des Sahur. Iftar: Maghrib. Sonne: Sonnenaufgang.</p>
+${ramazanTablo(s, v, { locale: 'de-DE', tarihBaslik: 'Datum', kadirEt: 'Kadir-Nacht', bekliyor: 'Wartet auf Diyanet-Daten', gunAdi: 'Tag', adlar: VAKIT_ADLARI_RAM_DE })}
+<p class="kaynak">Quelle: Diyanet. Ortszeit ${esc(ad)}. Zuletzt aktualisiert: ${esc(deTarih(bugunIso(s.tz), false))}. <a href="${DE_HUB}${s.slugDe}/">Gebetszeiten ${esc(ad)} heute →</a></p>
+</section>
+<section class="app-cta">
+<p><strong>Sahur und Iftar auf dem Handy.</strong> PrayNex zeigt vor dem Ramadan die verbleibenden Tage und im Ramadan einen Countdown bis zum Iftar und bis zum Ende des Sahur. Der Monatsplan enthält den Ramadan-Kalender. Kostenlos, auf Deutsch und Türkisch.</p>
+<a class="cta" href="${playLink('ramadan-de', s.slugDe)}">Kostenlos bei Google Play</a>
+</section>
+<section class="rehber">
+<h2>Wichtige Tage ${RAMAZAN.yil}</h2>
+<ul>
+<li>Erstes Tarawih-Gebet: <strong>${deTarih(RAMAZAN.teravih)}</strong></li>
+<li>Erster Sahur: <strong>Nacht vom 7. auf den 8. Februar</strong></li>
+<li>Erster Fastentag und erstes Iftar: <strong>${deTarih(RAMAZAN.bas)}</strong></li>
+<li>Kadir-Nacht: <strong>${deTarih(RAMAZAN.kadir)}</strong> (Nacht vom 5. auf den 6. März)</li>
+<li>Letzter Fastentag: <strong>${deTarih(RAMAZAN.son)}</strong></li>
+<li>Ramadanfest (Bayram): <strong>${deTarih(RAMAZAN.bayramBas)} – ${deTarih(RAMAZAN.bayramSon)}</strong></li>
+</ul>
+<p class="kaynak">Termine nach dem Kalender der Diyanet. Deine Moscheegemeinde kann andere Tage bekanntgeben.</p>
+</section>
+<section class="faq">
+<h2>Häufige Fragen</h2>
+${sss.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+</section>
+<section>
+<h2>Ramadan-Kalender für andere Städte</h2>
+<p class="sehirler">${tumDe.filter((x) => x.slug !== s.slug).map((x) => `<a href="${RAM_DE_URL}${x.slugDe}/">${esc(x.adDe)}</a>`).join('')}<a href="${RAM_DE_URL}">Alle Städte →</a></p>
+</section>
+${RAMSAY_JS('de')}
+${footDe}`;
+}
+
+function ramazanMerkezDe(tumDe) {
+  const url = RAM_DE_URL;
+  const title = `Ramadan-Kalender ${RAMAZAN.yil} Deutschland: Imsak und Iftar für deine Stadt | PrayNex`;
+  const desc = `Ramadan ${RAMAZAN.yil} beginnt am 8. Februar. Sahur- und Iftar-Zeiten für Berlin, Köln, Hamburg, München, Frankfurt und weitere Städte, nach Diyanet.`;
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `Ramadan-Kalender ${RAMAZAN.yil}`, url, inLanguage: 'de', description: desc }];
+  return `${head({ title, desc, url, jsonld, lang: 'de', navUrl: RAM_DE_URL, homeUrl: DE_HOME })}
+<nav class="kirinti"><a href="${DE_HOME}">PrayNex</a> › Ramadan-Kalender ${RAMAZAN.yil}</nav>
+<section class="vakit-ust">
+<h1>Ramadan-Kalender ${RAMAZAN.yil}</h1>
+<p class="ozet">Wähle deine Stadt: Imsak (Ende des Sahur) und Maghrib (Iftar) für alle 29 Tage. Die Zeiten stammen von Diyanet und werden jede Nacht ergänzt, sobald sie veröffentlicht sind.</p>
+<p id="ramsay" class="sayac" data-bas="${RAMAZAN.bas}" data-tz="Europe/Berlin"></p>
+</section>
+<section><h2>Städte</h2><p class="sehirler">${tumDe.map((x) => `<a href="${RAM_DE_URL}${x.slugDe}/">${esc(x.adDe)}</a>`).join('')}</p></section>
+<section class="app-cta">
+<p><strong>Countdown bis zum Iftar auf dem Handy.</strong> PrayNex zeigt im Ramadan einen Countdown bis zum Iftar und bis zum Ende des Sahur und erinnert dich an jedes Gebet. Kostenlos, auf Deutsch und Türkisch.</p>
+<a class="cta" href="${playLink('ramadan-de', 'liste')}">Kostenlos bei Google Play</a>
+</section>
+${RAMSAY_JS('de')}
+${footDe}`;
+}
+
 // ── ana akış ─────────────────────────────────────────────────────────────────
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'cities.json'), 'utf8'));
 const tum = [
@@ -543,6 +794,7 @@ for (const s of tum) {
   try {
     const gunler = await vakitler(s, cache);
     if (!gunler || gunler.length === 0) { hatalar.push(`${s.ad}: Diyanet listesinde bulunamadı`); continue; }
+    ramazanKaydet(s, gunler);
     const bugun = bugunIso(s.tz);
     s.gunler = gunler.filter((g) => g.d >= bugun).slice(0, 30);
     if (s.gunler.length === 0) s.gunler = gunler.slice(-1);
@@ -571,6 +823,21 @@ if (listedeDe.length) {
   fs.mkdirSync(path.join(ROOT, 'de', 'gebetszeiten'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'de', 'gebetszeiten', 'index.html'), merkezSayfaDe(listedeDe));
 }
+// Ramazan imsakiyesi (bayram bitene kadar)
+if (ramazanAktif()) {
+  for (const s of listede) {
+    const dir = path.join(ROOT, 'ramazan-imsakiyesi', s.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), ramazanSayfasi(s, listede));
+  }
+  fs.writeFileSync(path.join(ROOT, 'ramazan-imsakiyesi', 'index.html'), ramazanMerkez(listede));
+  for (const s of listedeDe) {
+    const dir = path.join(ROOT, 'de', 'ramadan-kalender', s.slugDe);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), ramazanSayfasiDe(s, listedeDe));
+  }
+  if (listedeDe.length) fs.writeFileSync(path.join(ROOT, 'de', 'ramadan-kalender', 'index.html'), ramazanMerkezDe(listedeDe));
+}
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap(listede, bugunIso('Europe/Istanbul')));
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt(listede));
 anaSayfaBlogu(listede);
@@ -582,6 +849,7 @@ for (const r of rehber) {
 if (!MOCK) {
   fs.mkdirSync(path.dirname(ILCE_CACHE), { recursive: true });
   fs.writeFileSync(ILCE_CACHE, JSON.stringify(cache, null, 1));
+  fs.writeFileSync(RAMAZAN_DOSYA, JSON.stringify(ramazanVeri));
 }
 console.log(`${hazir.length}/${tum.length} şehir yazıldı.`);
 if (hatalar.length) console.log('Sorunlar:\n  ' + hatalar.join('\n  '));

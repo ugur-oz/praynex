@@ -40,3 +40,4 @@ nav.lang a{margin-left:14px}
 .rehber{padding:8px 0 16px}.rehber h2{margin-top:28px}.rehber ol,.rehber ul{padding-left:22px}.rehber li{margin:6px 0}
 .kars{display:block;overflow-x:auto}.kars th,.kars td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .guncel{font-size:13px;color:var(--muted)}footer{flex-wrap:wrap}
+.ram{width:auto;min-width:100%}.ram td,.ram th{padding:6px 8px}.ram td:nth-child(2){text-align:left}.ram td[colspan]{color:var(--muted);text-align:left;white-space:normal;font-size:13px}
