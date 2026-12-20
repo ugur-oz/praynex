@@ -525,6 +525,9 @@ function anaSayfaBlogu(tum) {
 <section class="how">
 <h2 data-l="tr">Şehrinin namaz vakitleri</h2><h2 data-l="en">Prayer times by city</h2>
 <p class="sehirler">${pop.map((x) => `<a href="namaz-vakitleri/${x.slug}/">${esc(x.ad)}</a>`).join('')}<a href="namaz-vakitleri/"><span data-l="tr">Tüm şehirler →</span><span data-l="en">All cities →</span></a></p>
+${ramazanAktif() ? `<h2 data-l="tr">Ramazan İmsakiyesi ${RAMAZAN.yil}</h2><h2 data-l="en">Ramadan ${RAMAZAN.yil} timetable</h2>
+<p data-l="tr">Ramazan 8 Şubat'ta başlıyor. Şehrinin 29 günlük sahur ve iftar saatleri:</p><p data-l="en">Ramadan starts on 8 February (Diyanet calendar). Sahur and iftar times for your city:</p>
+<p class="sehirler">${pop.map((x) => `<a href="ramazan-imsakiyesi/${x.slug}/">${esc(x.ad)}</a>`).join('')}<a href="ramazan-imsakiyesi/"><span data-l="tr">Tüm şehirler →</span><span data-l="en">All cities →</span></a><a href="de/ramadan-kalender/">Ramadan-Kalender (DE)</a></p>` : ''}
 </section>
 <!--/SEHIRLER-->`;
   const yeni = html.includes('<!--SEHIRLER-->')
